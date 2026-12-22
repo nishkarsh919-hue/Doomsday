@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEET POWERS — Avengers Edition</title>
+<style>
+:root{--bg:#080b13;--panel:#111827;--panel2:#172033;--line:#29344a;--text:#eef3ff;--muted:#9aa8bf;--cyan:#65ead6;--gold:#f3c969;--red:#ff657a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#20304a 0,#080b13 48%);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 4%;border-bottom:1px solid #ffffff14;background:#080b13c9;position:sticky;top:0;z-index:20;backdrop-filter:blur(16px)}
+.brand{font-weight:900;letter-spacing:2.4px}.brand span{color:var(--cyan)}.nav{display:flex;gap:10px}.nav a,.nav button{color:var(--muted);text-decoration:none;border:1px solid var(--line);background:#111827;padding:9px 13px;border-radius:9px;font-size:12px}
+.hero{max-width:1250px;margin:34px auto 22px;padding:0 22px;display:flex;justify-content:space-between;align-items:end;gap:20px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:3px;font-weight:800}.hero h1{font-size:clamp(30px,5vw,56px);line-height:1;margin:9px 0}.hero p{color:var(--muted);max-width:620px;line-height:1.6;margin:0}.count{border:1px solid #65ead65a;background:#65ead610;padding:13px 18px;border-radius:14px;text-align:center;min-width:112px}.count b{font-size:28px;color:var(--cyan);display:block}.count small{color:var(--muted);font-size:10px;letter-spacing:1px}
+.layout{max-width:1250px;margin:auto;padding:0 22px 60px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}.maincol,.sidecol{min-width:0}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.search{flex:1;min-width:150px;background:#101827;border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:10px;outline:none}.filter{background:#101827;border:1px solid var(--line);color:var(--muted);padding:10px 12px;border-radius:10px}
+.powergrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.power{border:1px solid var(--line);background:linear-gradient(145deg,#151e2f,#0f1522);border-radius:13px;padding:13px;text-align:left;color:var(--text);min-height:106px;transition:.18s;position:relative;overflow:hidden}.power:hover{border-color:#65ead6a0;transform:translateY(-2px)}.power.active{border-color:var(--cyan);box-shadow:0 0 0 1px #65ead64a,0 0 24px #65ead61a}.power .num{font-size:10px;color:var(--cyan);letter-spacing:1px}.power strong{display:block;margin:7px 0 4px;font-size:14px}.power small{color:var(--muted);font-size:10px;line-height:1.35}.power .symbol{position:absolute;right:10px;top:9px;font-size:22px;opacity:.55}
+.card{background:linear-gradient(160deg,#141e30,#0e1420);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px}.card h3{font-size:13px;letter-spacing:1.2px;margin:0 0 12px}.video-wrap{background:#03060b;border:1px solid #344158;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:4/3}.video-wrap canvas{display:block;width:100%;height:100%;object-fit:contain}.live-tag{position:absolute;left:10px;top:10px;background:#08110fdd;color:var(--cyan);border:1px solid #65ead65c;padding:5px 8px;border-radius:6px;font-size:9px;letter-spacing:1px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.btn{border:1px solid var(--line);background:#1b2940;color:var(--text);border-radius:9px;padding:10px 12px;font-size:11px}.btn.primary{background:#15564f;border-color:#2c8d80;color:#eafffb}.btn.gold{background:#59451d;border-color:#97752f}.btn.danger{background:#472331;border-color:#8b4054}
+.status{font-size:11px;color:var(--cyan);background:#071b1b;border:1px solid #1d514b;border-radius:9px;padding:10px;line-height:1.5;margin-top:10px;min-height:38px}.hint{color:var(--muted);font-size:10px;line-height:1.5;margin:9px 2px 0}.keylist{display:grid;grid-template-columns:1fr 1fr;gap:7px}.key{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;border-bottom:1px solid #ffffff10;padding:5px 0}.key kbd{color:var(--text);background:#26334a;padding:2px 6px;border-radius:4px}
+#floating{position:fixed;right:20px;bottom:20px;z-index:40;border:1px solid #65ead6a0;background:#102b2b;color:var(--cyan);width:58px;height:58px;border-radius:50%;font-size:25px;box-shadow:0 10px 35px #0009}
+#picker{display:none;position:fixed;right:20px;bottom:88px;z-index:39;width:min(340px,calc(100vw - 40px));max-height:70vh;overflow:auto;background:#101827;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 20px 60px #000b}#picker.open{display:block}#picker h3{margin:0 0 10px;font-size:13px}.pickergrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pickergrid button{background:#1b2940;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:left;font-size:10px}
+.footer{max-width:1250px;margin:-40px auto 0;padding:0 22px 28px;color:#75839b;font-size:10px;line-height:1.6}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidecol{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sidecol .card{margin:0}.powergrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.hero{align-items:start;flex-direction:column}.count{display:none}.powergrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sidecol{display:block}.sidecol .card{margin-bottom:12px}.topbar{padding:0 15px}.nav a,.nav button{padding:8px;font-size:10px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">✦ MEET <span>POWERS</span></div>
+  <nav class="nav"><a href="practice.html">Practice Arena</a><button id="helpBtn">How to use</button></nav>
+</header>
+<section class="hero">
+  <div><div class="eyebrow">AVENGERS EDITION · LOCAL AI CAMERA</div><h1>Choose your <span style="color:var(--cyan)">power.</span></h1>
+  <p>Control 30 cinematic camera effects with hand gestures. Your camera frames are processed in your browser; they are not sent to an AI cloud.</p></div>
+  <div class="count"><b>30</b><small>SUPER POWERS</small></div>
+</section>
+<main class="layout">
+  <section class="maincol">
+    <div class="toolbar"><input id="search" class="search" placeholder="Search a power..."><select id="filter" class="filter"><option value="all">All powers</option><option value="classic">Original powers</option><option value="avengers">Avengers powers</option></select></div>
+    <div id="powerGrid" class="powergrid"></div>
+  </section>
+  <aside class="sidecol">
+    <section class="card">
+      <h3>LIVE CAMERA</h3>
+      <div class="video-wrap"><canvas id="output" width="640" height="480"></canvas><span class="live-tag">LOCAL PROCESSING</span></div>
+      <div class="controls"><button class="btn primary" id="startBtn">Start camera</button><button class="btn" id="stopBtn">Stop camera</button><button class="btn gold" id="captureBtn">Capture background</button><button class="btn danger" id="resetBtn">Reset effect</button></div>
+      <div id="status" class="status">Camera is off. Start your camera to begin.</div>
+      <p class="hint">For the cleanest vanish, leave the camera view empty and capture the background before returning to frame.</p>
+    </section>
+    <section class="card"><h3>CONTROLS</h3><div class="keylist">
+      <div class="key"><span>Choose power</span><kbd>1–9, 0</kbd></div><div class="key"><span>Capture BG</span><kbd>B</kbd></div>
+      <div class="key"><span>Reset</span><kbd>Esc</kbd></div><div class="key"><span>Open picker</span><kbd>P</kbd></div>
+      <div class="key"><span>Toggle gesture</span><kbd>G</kbd></div><div class="key"><span>Return</span><kbd>Repeat gesture</kbd></div>
+    </div></section>
+    <section class="card"><h3>MEET OUTPUT</h3><p class="hint">A normal webpage cannot directly replace Google Meet's camera device. To use this processed picture in Meet, add this page as an OBS Browser Source, start OBS Virtual Camera, then select “OBS Virtual Camera” in Meet.</p><button class="btn" id="obsHelp">Show OBS setup</button></section>
+  </aside>
+</main>
+<div class="footer">MEET POWERS is an independent fan-made visual-effects project, not affiliated with Marvel. MediaPipe models run locally after loading. The initial page/model download requires internet access.</div>
+<button id="floating" title="Choose a power">✦</button>
+<div id="picker"><h3>QUICK POWER SELECT</h3><div class="pickergrid" id="pickerGrid"></div></div>
+
+<script type="module">
+import { FilesetResolver, HandLandmarker, FaceLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+const powers = [
+["Infinity","Index + thumb circle","◉","spiral","classic"],
+["Thanos","Closed fist","✊","purple-dissolve","classic"],
+["Flash","Index + middle fingers","ϟ","flash","classic"],
+["Ghost","Open palm","♧","ghost-fade","classic"],
+["Quantum","Three fingers raised","▦","pixel","classic"],
+["Portal","Index + pinky raised","◎","portal","classic"],
+["Matrix","Index finger raised","⌁","matrix","classic"],
+["Phoenix","Thumb up","♨","embers","classic"],
+["Black Hole","Thumb + index + middle","●","blackhole","classic"],
+["Snap","Pinch thumb + index","✧","snap","classic"],
+["Iron Man","Thumb + index + ring","⌖","repulsor","avengers"],
+["Thor","Index + middle + pinky","ϟ","thunder","avengers"],
+["Hulk","Thumb + middle + ring","✊","shockwave","avengers"],
+["Doctor Strange","Thumb + index + middle + ring","✥","mystic","avengers"],
+["Captain America","Thumb + index + pinky","◉","shield","avengers"],
+["Black Panther","Thumb + ring + pinky","♛","kinetic","avengers"],
+["Scarlet Witch","Index + ring + pinky","✹","chaos","avengers"],
+["Loki","Thumb + middle + pinky","♜","illusion","avengers"],
+["Spider-Man","Index + pinky + thumb","🕸","web","avengers"],
+["Vision","Index + middle + ring + pinky","◇","phase","avengers"],
+["Captain Marvel","Thumb + index + middle + pinky","✦","cosmic","avengers"],
+["Ant-Man","Index + ring","⇲","shrink","avengers"],
+["Wasp","Middle + pinky","⋈","wings","avengers"],
+["Winter Soldier","Thumb + middle + ring + pinky","⚙","glitch","avengers"],
+["Hawkeye","Thumb + index + middle + ring","➶","arrow","avengers"],
+["Star-Lord","Thumb + index + ring + pinky","✧","stardust","avengers"],
+["Gamora","Thumb + index + middle","❖","emerald","avengers"],
+["Drax","Middle + ring","◌","invisible","avengers"],
+["Mantis","Thumb + ring","☼","psychic","avengers"],
+["Ultron","Index + middle + ring","⌬","digital","avengers"]
+];
+// 30 unique five-finger codes. Bits are thumb, index, middle, ring, pinky.
+const codes = Array.from({length:30},(_,i)=>i+1);
+const fingerNames = ["Thumb","Index","Middle","Ring","Pinky"];
+function gestureName(code){const names=fingerNames.filter((_,i)=>code & (1<<i));return names.length?names.join(" + ") + " raised":"Closed fist";}
+const $ = id => document.getElementById(id);
+const canvas=$("output"), ctx=canvas.getContext("2d"), video=document.createElement("video");
+video.autoplay=true;video.muted=true;video.playsInline=true;
+let stream=null, handLandmarker=null, faceLandmarker=null, bgCanvas=null, active=-1, enabled=true;
+let effect=null, effectStart=0, vanished=false, lastVideoTime=-1, lastDetect=0, heldCode=0, heldAt=0, raf=0;
+let particles=[], faceLandmarks=null, segmenterReady=false, currentHands=[];
+
+function fingers(lm){
+  const thumb=Math.abs(lm[4].x-lm[2].x)>.075;
+  const index=lm[8].y<lm[6].y-.018;
+  const middle=lm[12].y<lm[10].y-.018;
+  const ring=lm[16].y<lm[14].y-.018;
+  const pinky=lm[20].y<lm[18].y-.018;
+  return (thumb?1:0)|(index?2:0)|(middle?4:0)|(ring?8:0)|(pinky?16:0);
+}
+function setStatus(t){$("status").textContent=t;}
+function buildPowers(){
+  const grid=$("powerGrid"), quick=$("pickerGrid"); grid.innerHTML="";quick.innerHTML="";
+  powers.forEach((p,i)=>{
+    const b=document.createElement("button");b.className="power";b.dataset.index=i;
+    b.innerHTML=`<span class="num">POWER ${String(i+1).padStart(2,"0")}</span><span class="symbol">${p[2]}</span><strong>${p[0]}</strong><small>${gestureName(codes[i])}</small>`;
+    b.onclick=()=>selectPower(i);grid.append(b);
+    const q=document.createElement("button");q.textContent=`${i===9?0:i+1}. ${p[0]} — ${gestureName(codes[i])}`;q.onclick=()=>{selectPower(i);$("picker").classList.remove("open");};quick.append(q);
+  });
+}
+function selectPower(i){active=i;effect=null;vanished=false;document.querySelectorAll(".power").forEach((b,n)=>b.classList.toggle("active",n===i));setStatus(`${powers[i][0]} selected · show: ${gestureName(codes[i])} · hold for 0.7 seconds.`);}
+function captureBackground(){
+  if(!video.videoWidth){setStatus("Start the camera first.");return;}
+  bgCanvas=document.createElement("canvas");bgCanvas.width=canvas.width;bgCanvas.height=canvas.height;
+  bgCanvas.getContext("2d").drawImage(video,0,0,bgCanvas.width,bgCanvas.height);
+  setStatus("Background captured ✓ Keep camera position and lighting steady.");
+}
+function startEffect(i){
+  effect={index:i,progress:0};effectStart=performance.now();vanished=false;particles=[];
+  for(let n=0;n<150;n++)particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,r:1+Math.random()*4,a:.6+Math.random()*.4});
+  setStatus(`${powers[i][0]} activated! Repeat the same gesture to return.`);
+}
+function drawBase(){ctx.clearRect(0,0,canvas.width,canvas.height);if(video.readyState>=2){ctx.save();ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.restore();}}
+function drawPlate(){if(bgCanvas)ctx.drawImage(bgCanvas,0,0,canvas.width,canvas.height);else{ctx.fillStyle="#080b13";ctx.fillRect(0,0,canvas.width,canvas.height);}}
+function drawParticles(color,progress,style="scatter"){
+  ctx.save();ctx.fillStyle=color;
+  particles.forEach(p=>{let x=p.x,y=p.y;
+    if(style==="spiral"){const a=progress*13+p.x*.01,r=(1-progress)*Math.hypot(p.x-canvas.width/2,p.y-canvas.height/2);x=canvas.width/2+Math.cos(a)*r;y=canvas.height/2+Math.sin(a)*r;}
+    if(style==="up"){p.y-=2.5;x=p.x+Math.sin(p.y*.04)*9;y=p.y;}
+    if(style==="center"){x=canvas.width/2+(p.x-canvas.width/2)*(1-progress);y=canvas.height/2+(p.y-canvas.height/2)*(1-progress);}
+    if(style==="explode"){x=p.x+p.vx*progress*18;y=p.y+p.vy*progress*18;}
+    ctx.globalAlpha=Math.max(0,p.a*(1-progress));ctx.beginPath();ctx.arc(x,y,p.r*(1-progress*.5),0,Math.PI*2);ctx.fill();
+  });ctx.restore();
+}
+function drawEffect(now){
+  const i=effect.index, type=powers[i][3], duration=(["flash","snap","thunder"].includes(type)?850:1700),p=Math.min(1,(now-effectStart)/duration);
+  const colors=["#a78bfa","#c084fc","#fff2a6","#a5f3fc","#60a5fa","#8b5cf6","#22d3ee","#fb923c","#c4b5fd","#ffffff",
+  "#ff594c","#7dd3fc","#65e572","#ff9b47","#60a5fa","#a78bfa","#ff355e","#4ade80","#d7f5ff","#a5f3fc",
+  "#f0d36a","#9ca3af","#fef08a","#93c5fd","#c4b5fd","#f9a8d4","#4ade80","#cbd5e1","#86efac","#fb7185"];
+  const c=colors[i];
+  if(type==="ghost-fade"||type==="invisible"){drawPlate();ctx.save();ctx.globalAlpha=Math.max(0,1-p);ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.restore();}
+  else if(type==="portal"||type==="mystic"){drawPlate();ctx.save();ctx.beginPath();ctx.ellipse(canvas.width/2,canvas.height/2,canvas.width*(.48-p*.44),canvas.height*(.48-p*.44),0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=1-p;ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(p*8);ctx.scale(1-p*.9,1-p*.9);ctx.translate(-canvas.width/2,-canvas.height/2);ctx.scale(-1,1);ctx.drawImage(video,-canvas.width,0,canvas.width,canvas.height);ctx.restore();drawParticles(c,p,"spiral");}
+  else if(type==="blackhole"||type==="shrink"||type==="phase"){drawPlate();ctx.save();const s=1-p;ctx.globalAlpha=1-p;ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(s,s);ctx.rotate(p*5);ctx.scale(-1,1);ctx.drawImage(video,-canvas.width/2,-canvas.height/2,canvas.width,canvas.height);ctx.restore();drawParticles(c,p,"center");}
+  else if(type==="flash"||type==="thunder"||type==="snap"||type==="repulsor"||type==="shield"||type==="shockwave"){drawPlate();ctx.save();ctx.globalAlpha=1-p;ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.restore();ctx.strokeStyle=c;ctx.lineWidth=8*(1-p)+1;ctx.beginPath();ctx.arc(canvas.width/2,canvas.height/2,Math.max(2,p*canvas.width*.8),0,Math.PI*2);ctx.stroke();ctx.fillStyle=`rgba(255,255,255,${Math.max(0,.8-p)})`;ctx.fillRect(0,0,canvas.width,canvas.height);drawParticles(c,p,"explode");}
+  else if(type==="matrix"||type==="digital"||type==="glitch"){drawPlate();ctx.save();ctx.globalAlpha=1-p;ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.restore();ctx.fillStyle=c;ctx.font="14px monospace";for(let x=0;x<canvas.width;x+=18){let y=(now*.12+x*7)%(canvas.height+80)-40;ctx.globalAlpha=1-p;ctx.fillText(type==="matrix"?"01":type==="glitch"?"▓":"101",x,y);}ctx.restore();drawParticles(c,p,"up");}
+  else if(type==="web"||type==="arrow"){drawPlate();ctx.save();ctx.globalAlpha=1-p;ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.restore();ctx.strokeStyle=c;ctx.lineWidth=2;for(let n=0;n<14;n++){ctx.beginPath();ctx.moveTo(canvas.width/2,canvas.height/2);ctx.lineTo((n/14)*canvas.width,((n*73)%canvas.height));ctx.stroke();}drawParticles(c,p,"explode");}
+  else if(type==="embers"||type==="stardust"||type==="cosmic"||type==="emerald"||type==="kinetic"||type==="chaos"||type==="psychic"||type==="illusion"||type==="wings"||type==="pixel"||type==="spiral"||type==="purple-dissolve"||type==="repulsor"||type==="arrow"||type==="mystic"){drawPlate();ctx.save();ctx.globalAlpha=1-p;ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.restore();drawParticles(c,p,type==="embers"||type==="wings"?"up":type==="spiral"?"spiral":type==="blackhole"?"center":"scatter");}
+  else {drawPlate();ctx.save();ctx.globalAlpha=1-p;ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.restore();drawParticles(c,p);}
+  if(p>=1){effect=null;vanished=true;setStatus(`${powers[i][0]} vanish complete. Repeat its gesture to return.`);}
+}
+async function initAI(){
+  setStatus("Loading local MediaPipe models…");
+  const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  handLandmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:"CPU"},runningMode:"VIDEO",numHands:1});
+  try{faceLandmarker=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:"CPU"},runningMode:"VIDEO",numFaces:1});}catch(faceError){console.warn("Optional face model unavailable",faceError);faceLandmarker=null;}
+  setStatus("Hand tracking ready · show one hand in the camera.");
+}
+function detect(now){
+  if(!handLandmarker||now-lastDetect<90||video.readyState<2)return;lastDetect=now;
+  try{
+    const result=handLandmarker.detectForVideo(video,now);
+    const hands=result.landmarks||[];currentHands=hands;
+    // Face landmarks are tracked locally for future face-aware effects and status diagnostics.
+    const face=faceLandmarker?.detectForVideo(video,now);faceLandmarks=face?.faceLandmarks?.[0]||null;
+    let code=0;
+    if(hands.length){code=fingers(hands[0]);}
+    if(active<0||!enabled||effect){heldCode=0;return;}
+    const expected=codes[active];
+    if(code===expected){
+      if(heldCode!==code){heldCode=code;heldAt=now;}
+      else if(now-heldAt>700){
+        if(vanished){effect={index:active,returning:true};effectStart=now;vanished=false;setStatus("Power reversed · returning to camera.");}
+        else startEffect(active);
+        heldCode=0;
+      }
+    }else heldCode=0;
+  }catch(e){console.debug("Landmark frame skipped",e);}
+}
+function drawHandOverlay(hands){
+  if(!hands||!hands.length)return;
+  const links=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+  ctx.save();ctx.lineWidth=3;ctx.strokeStyle="#65ead6";ctx.fillStyle="#f3c969";
+  for(const hand of hands){for(const [a,b] of links){ctx.beginPath();ctx.moveTo((1-hand[a].x)*canvas.width,hand[a].y*canvas.height);ctx.lineTo((1-hand[b].x)*canvas.width,hand[b].y*canvas.height);ctx.stroke();}for(const pt of hand){ctx.beginPath();ctx.arc((1-pt.x)*canvas.width,pt.y*canvas.height,4,0,Math.PI*2);ctx.fill();}}
+  ctx.restore();
+}
+function loop(now){
+  if(video.readyState>=2){
+    if(canvas.width!==video.videoWidth){canvas.width=video.videoWidth||640;canvas.height=video.videoHeight||480;}
+    if(effect?.returning){
+      drawPlate();const p=Math.min(1,(now-effectStart)/650);ctx.save();ctx.globalAlpha=p;ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.restore();if(p>=1){effect=null;setStatus("Camera restored.");}
+    }else if(effect)drawEffect(now);
+    else if(vanished)drawPlate();
+    else drawBase();
+    detect(now);
+    drawHandOverlay(currentHands);
+  }
+  raf=requestAnimationFrame(loop);
+}
+async function startCamera(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject=stream;await video.play();await initAI();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+  }catch(e){setStatus("Camera/AI error: "+e.message+". Use HTTPS or localhost and allow camera permission.");}
+}
+function stopCamera(){cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;ctx.clearRect(0,0,canvas.width,canvas.height);setStatus("Camera stopped.");}
+function reset(){effect=null;vanished=false;heldCode=0;setStatus("Effect reset. Select a power.");}
+buildPowers();
+$("startBtn").onclick=startCamera;$("stopBtn").onclick=stopCamera;$("captureBtn").onclick=captureBackground;$("resetBtn").onclick=reset;
+$("floating").onclick=()=>$("picker").classList.toggle("open");
+$("search").oninput=renderFilter;$("filter").onchange=renderFilter;
+function renderFilter(){const q=$("search").value.toLowerCase(),f=$("filter").value;document.querySelectorAll(".power").forEach((b,i)=>{const p=powers[i],g=gestureName(codes[i]);b.style.display=(p[0].toLowerCase().includes(q)||g.toLowerCase().includes(q))&&(f==="all"||p[4]===f)?"":"none";});}
+$("helpBtn").onclick=()=>alert("1) Start camera. 2) Capture an empty background. 3) Select one power. 4) Hold the displayed finger pattern for 0.7 seconds. The camera preview shows tracking dots and lines when a hand is detected. 5) Repeat the gesture to return. Shortcuts: 1-9 and 0 select powers; B captures background; Esc resets; P opens picker; G toggles gesture recognition.");
+$("obsHelp").onclick=()=>alert("OBS workflow: Add a Browser Source in OBS and set its URL to this MEET POWERS page (served over localhost or HTTPS). Crop/resize it to the canvas. Start OBS Virtual Camera. In Google Meet > Settings > Video, select OBS Virtual Camera. This is an external bridge; a normal webpage cannot directly replace Meet's camera.");
+window.addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||""))return;if(e.key==="Escape")reset();if(e.key.toLowerCase()==="b")captureBackground();if(e.key.toLowerCase()==="p")$("picker").classList.toggle("open");if(e.key.toLowerCase()==="g"){enabled=!enabled;setStatus("Gesture recognition "+(enabled?"enabled":"paused"));}let n=e.key==="0"?9:Number(e.key)-1;if(n>=0&&n<10)selectPower(n);});
+window.addEventListener("beforeunload",stopCamera);
+</script>
+</body></html>
